@@ -1,8 +1,13 @@
 package com.isoft.rickmorty.service;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
+
+import com.isoft.rickmorty.model.VeteranosModel;
 
 @Service
 public class ApiService {
@@ -19,5 +24,11 @@ public class ApiService {
         } catch (RestClientException e) {
             return null; 
         }
+    }
+
+    public List<VeteranosModel.VeteranoDTO> obtenerVeteranos() {
+        List<VeteranosModel.VeteranoDTO> resultado = new ArrayList<>();
+
+    return resultado;
     }
 }
