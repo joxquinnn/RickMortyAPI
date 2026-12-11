@@ -25,6 +25,7 @@ jobs:
           distribution: "temurin"
           java-version: "21"
           cache: "maven"
+          cache-dependency-path: rickmorty/pom.xml
 
       - name: Ejecutar tests
         run: mvn clean test
@@ -48,6 +49,7 @@ jobs:
           distribution: "temurin"
           java-version: "21"
           cache: "maven"
+          cache-dependency-path: rickmorty/pom.xml
 
       - name: Empaquetar JAR
         run: mvn package -DskipTests
@@ -56,7 +58,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: app-jar
-          path: target/*.jar
+          path: rickmorty/target/*.jar
 
   # ---------------------------------------------------------
   # 3. Etapa Docker-build (solo al hacer push/merge a develop)
@@ -76,7 +78,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: app-jar
-          path: target/
+          path: rickmorty/target/
 
       - name: Construir y subir imagen a Docker Hub
         env:
@@ -91,15 +93,14 @@ jobs:
           docker push "$IMAGE_NAME:$SHORT_SHA"
 
   # ---------------------------------------------------------
-  # 4. Etapa Deploy (solo al hacer push/merge a develop)
+  # 4. Etapa Deploy (pausada mientras pruebas Docker Hub)
   # ---------------------------------------------------------
   deploy:
     needs: docker-build
-    if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
+    if: false
+    # Para activarlo en la evaluación, borra "if: false" y descomenta la línea de abajo:
+    # if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: rickmorty
     steps:
       - name: Desplegar contenedor en VPS vía SSH
         env:
@@ -126,4 +127,4 @@ jobs:
               --restart unless-stopped \
               -p $APP_PORT:3001 \
               $IMAGE_NAME:latest
-          " 
+          "
